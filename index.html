@@ -78,43 +78,41 @@ function isInBeam(e){let v=e.group.position.clone().add(new THREE.Vector3(0,1.3,
 function updateEnemies(t,dt){let any=false;for(let e of enemies){let phase=((t+e.offset)%e.period)/e.period,blend=phase<.5?phase*2:2-phase*2,a=e.route[0],b=e.route[1];e.group.position.x=THREE.MathUtils.lerp(a[0],b[0],blend);e.group.position.z=THREE.MathUtils.lerp(a[1],b[1],blend);e.group.rotation.y=phase<.5?Math.PI/2:-Math.PI/2;let dist=Math.hypot(e.group.position.x-player.x,e.group.position.z-player.z);let inSight=dist<5.8&&Math.abs(Math.atan2(player.x-e.group.position.x,player.z-e.group.position.z)-e.group.rotation.y)<.8;let exposed=isInBeam(e);if(inSight||exposed){e.alert=Math.min(1,e.alert+dt*.8);e.seen=true;detectedUntil=t+3}else e.alert=Math.max(0,e.alert-dt*.22);if(e.alert>.15)any=true}document.querySelector('#alert').textContent=any?'WATCHED':'CLEAR';document.querySelector('#status').textContent=any?'KEEP OUT OF SIGHT': 'STEALTH';}
 function drawMap(){
  let c=document.querySelector('#mapCanvas');
- if(!c){c=document.createElement('canvas');c.id='mapCanvas';c.width=460;c.height=390;c.style.cssText='position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,460px);height:auto;max-height:90%;border:2px solid #b69a65;background:#101719;box-shadow:0 8px 32px #000';stage.appendChild(c)}
- let q=c.getContext('2d'),W=460,H=390;q.clearRect(0,0,W,H);q.fillStyle='#101719';q.fillRect(0,0,W,H);
- q.fillStyle='#e4d4b2';q.font='bold 17px Georgia';q.fillText('THE LAST LIGHT  /  LEVEL 01',18,25);q.fillStyle='#91a0a0';q.font='11px sans-serif';q.fillText('SUBWAY PLATFORM · YOU ARE THE GREEN ARROW',18,43);
- const X=x=>34+(x+12)*11.2, Y=z=>62+(10-z)*5.15;
- // explored walkable floor and connected routes
- q.fillStyle='#394447';q.fillRect(X(-6.55),Y(9), (6.55+6.55)*11.2, (9+45)*5.15);
- q.fillStyle='#596366';q.fillRect(X(-6.2),Y(8.5),12.4*11.2, (8.5+44.5)*5.15);
- // platform markings / safe walking lane
- q.fillStyle='#7b8584';q.fillRect(X(-5.8),Y(6.5),11.6*11.2,(6.5+43)*5.15);
- q.fillStyle='#293235';q.fillRect(X(-5.2),Y(5.8),10.4*11.2,(5.8+42)*5.15);
- // tracks to the left
- q.fillStyle='#202729';q.fillRect(X(-11.5),Y(8.5),4.5*11.2,(8.5+44)*5.15);
- q.strokeStyle='#9b6747';q.lineWidth=3;for(let x of [-10.7,-7.9]){q.beginPath();q.moveTo(X(x),Y(8));q.lineTo(X(x),Y(-43));q.stroke()}
- // side concourse and its connecting neck
- q.fillStyle='#485356';q.fillRect(X(6.8),Y(-11),13.7*11.2,18*5.15);
- q.fillStyle='#303b3e';q.fillRect(X(7.2),Y(-11.5),12.9*11.2,17*5.15);
- q.fillStyle='#596366';q.fillRect(X(6.3),Y(-14),1.2*11.2,7*5.15);
- // outer walls
- q.strokeStyle='#c0b18c';q.lineWidth=5;q.strokeRect(X(-6.8),Y(9.2),13.6*11.2,54*5.15);
- q.strokeRect(X(6.8),Y(-11),13.7*11.2,18*5.15);
- // wall segments and passage gap are shown explicitly
- q.fillStyle='#b7a47c';q.fillRect(X(6.55),Y(-21),.5*11.2,20*5.15);q.fillRect(X(6.55),Y(-4),.5*11.2,18*5.15);
- // pillars
- q.fillStyle='#d0c3a7';for(let z of [-5,-14,-23,-32,-41])for(let x of [-3.9,3.9])q.fillRect(X(x)-5,Y(z)-5,10,10);
- // benches and kiosk
- q.fillStyle='#8b6b4c';for(let [x,z] of [[-2,-9],[2,-24],[-2,-35]])q.fillRect(X(x)-10,Y(z)-4,20,8);
- q.fillStyle='#9b8b68';q.fillRect(X(9)-8,Y(-13)-9,16,18);
- // route suggestion from current start down the platform to the exit, dotted to distinguish from walls
- q.save();q.setLineDash([7,5]);q.strokeStyle='#e4c77e';q.lineWidth=3;q.beginPath();q.moveTo(X(0),Y(7));q.lineTo(X(0),Y(-44));q.stroke();q.restore();
- // exit gate
- q.fillStyle='#4eaa78';q.fillRect(X(-2.4),Y(-46.5),4.8*11.2,7);q.fillStyle='#d7f0dc';q.font='bold 12px sans-serif';q.fillText('EXIT',X(-1.2),Y(-48)-2);
- // enemies in their current patrol positions
- for(let e of enemies){q.fillStyle='#d05d4d';q.beginPath();q.arc(X(e.group.position.x),Y(e.group.position.z),6,0,Math.PI*2);q.fill();q.strokeStyle='#f5b1a6';q.lineWidth=1.5;q.stroke()}
- // player position and facing direction
- q.save();q.translate(X(player.x),Y(player.z));q.rotate(-player.yaw);q.fillStyle='#73e3b5';q.strokeStyle='#e5fff2';q.lineWidth=2;q.beginPath();q.moveTo(0,-10);q.lineTo(-7,7);q.lineTo(0,4);q.lineTo(7,7);q.closePath();q.fill();q.stroke();q.restore();
- // legend
- q.fillStyle='#d9e0dc';q.font='12px sans-serif';q.fillText('YOU',18,374);q.fillStyle='#73e3b5';q.fillRect(49,364,9,9);q.fillStyle='#d9e0dc';q.fillText('PATROL',80,374);q.fillStyle='#d05d4d';q.fillRect(126,364,9,9);q.fillStyle='#d9e0dc';q.fillText('EXIT',158,374);q.fillStyle='#4eaa78';q.fillRect(188,364,9,9);q.fillStyle='#e4c77e';q.fillText('DASHED LINE: SUGGESTED ROUTE',220,374);
+ if(!c){c=document.createElement('canvas');c.id='mapCanvas';c.width=520;c.height=430;c.style.cssText='position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,520px);height:auto;max-height:94%;border:2px solid #b69a65;background:#101719;box-shadow:0 8px 32px #000';stage.appendChild(c)}
+ const q=c.getContext('2d');q.clearRect(0,0,520,430);q.fillStyle='#101719';q.fillRect(0,0,520,430);
+ q.fillStyle='#e4d4b2';q.font='bold 19px Georgia';q.fillText('THE LAST LIGHT  /  LEVEL 01',18,27);
+ q.fillStyle='#a6b0ae';q.font='12px sans-serif';q.fillText('ABANDONED SUBWAY · TOP-DOWN STATION PLAN',18,47);
+ // Same coordinate transform as the 3D level: x=-12..22, z=12..-50.
+ const X=x=>32+(x+12)*13.2, Y=z=>65+(12-z)*5.25;
+ // Draw actual walkable floor footprints, not a decorative box.
+ q.fillStyle='#536064';q.fillRect(X(-6.5),Y(9),13*13.2,54*5.25); // platform
+ q.fillStyle='#303a3d';q.fillRect(X(-5.7),Y(7),11.4*13.2,50*5.25); // walking surface
+ q.fillStyle='#222a2d';q.fillRect(X(-11.5),Y(8),4.5*13.2,51*5.25); // track trench
+ q.fillStyle='#4a5558';q.fillRect(X(6.5),Y(-14),8.4*13.2,15*5.25); // side concourse footprint
+ // Rails and platform edge
+ q.strokeStyle='#a66f4c';q.lineWidth=3;for(const x of [-10.7,-7.9]){q.beginPath();q.moveTo(X(x),Y(8));q.lineTo(X(x),Y(-43));q.stroke()}
+ q.strokeStyle='#d0b16f';q.lineWidth=2;q.setLineDash([5,5]);q.beginPath();q.moveTo(X(-5.3),Y(7));q.lineTo(X(-5.3),Y(-39));q.moveTo(X(5.3),Y(7));q.lineTo(X(5.3),Y(-39));q.stroke();q.setLineDash([]);
+ // Platform walls and the actual opening into the side passage
+ q.strokeStyle='#c1b18a';q.lineWidth=5;
+ q.beginPath();q.moveTo(X(-6.8),Y(9));q.lineTo(X(-6.8),Y(-45));q.moveTo(X(6.8),Y(9));q.lineTo(X(6.8),Y(-14));q.moveTo(X(6.8),Y(-21));q.lineTo(X(6.8),Y(-45));q.stroke();
+ // Side concourse boundaries
+ q.strokeStyle='#9b9e94';q.lineWidth=4;q.strokeRect(X(6.8),Y(-11),8.2*13.2,18*5.25);
+ // Mark the connecting passage as a real opening
+ q.fillStyle='#d7c18d';q.font='11px sans-serif';q.fillText('PASSAGE',X(7.0),Y(-17));
+ // Platform furniture and structural columns
+ q.fillStyle='#c9b99a';for(const z of [-5,-14,-23,-32,-41])for(const x of [-3.9,3.9])q.fillRect(X(x)-5,Y(z)-5,10,10);
+ q.fillStyle='#967552';for(const [x,z] of [[-2,-9],[2,-24],[-2,-35]])q.fillRect(X(x)-12,Y(z)-4,24,8);
+ q.fillStyle='#b1a17d';q.fillRect(X(9)-9,Y(-13)-10,18,20);q.fillStyle='#d9c79f';q.font='10px sans-serif';q.fillText('KIOSK',X(8),Y(-15));
+ // Route: from the player's current location to exit via the main platform.
+ // Draw as a navigation suggestion, not as a claim that it is safe.
+ q.save();q.strokeStyle='#e4c77e';q.lineWidth=3;q.setLineDash([8,6]);q.beginPath();q.moveTo(X(player.x),Y(player.z));q.lineTo(X(0),Y(-44));q.stroke();q.restore();
+ // Exit gate
+ q.fillStyle='#4eaa78';q.fillRect(X(-2.4),Y(-46.4),4.8*13.2,7);q.fillStyle='#e2f1df';q.font='bold 13px sans-serif';q.fillText('EXIT',X(-.9),Y(-48)-2);
+ // Live enemy patrol markers, including direction of travel
+ for(const e of enemies){q.fillStyle='#d05d4d';q.beginPath();q.arc(X(e.group.position.x),Y(e.group.position.z),7,0,Math.PI*2);q.fill();q.strokeStyle='#ffd1c9';q.lineWidth=1.5;q.stroke();q.fillStyle='#f1c0b7';q.font='10px sans-serif';q.fillText('PATROL',X(e.group.position.x)+9,Y(e.group.position.z)-8)}
+ // Live player marker and facing direction
+ q.save();q.translate(X(player.x),Y(player.z));q.rotate(-player.yaw);q.fillStyle='#73e3b5';q.strokeStyle='#effff5';q.lineWidth=2;q.beginPath();q.moveTo(0,-11);q.lineTo(-8,8);q.lineTo(0,4);q.lineTo(8,8);q.closePath();q.fill();q.stroke();q.restore();
+ q.fillStyle='#d9e0dc';q.font='12px sans-serif';q.fillText('YOU',18,410);q.fillStyle='#73e3b5';q.fillRect(48,400,10,10);q.fillStyle='#d9e0dc';q.fillText('ENEMY PATROL',78,410);q.fillStyle='#d05d4d';q.fillRect(160,400,10,10);q.fillStyle='#d9e0dc';q.fillText('EXIT',190,410);q.fillStyle='#4eaa78';q.fillRect(220,400,10,10);q.fillStyle='#e4c77e';q.fillText('DASHED = SUGGESTED ROUTE',250,410);
  mapVisible=true;
 }
 function hideMap(){let c=document.querySelector('#mapCanvas');if(c)c.remove();mapVisible=false}
